@@ -5,7 +5,6 @@ const app = initializeApp(window.firebaseConfig, "manuel-nathaly-dashboard");
 const db = getDatabase(app, window.firebaseConfig.databaseURL);
 const base = `eventos/${window.config.event.defaultEventId}`;
 const table = document.getElementById("confirmations-table-body");
-const wishes = document.getElementById("wishes");
 
 function setMetric(id, value) {
   const element = document.getElementById(id);
@@ -54,16 +53,4 @@ onValue(ref(db, `${base}/invitados`), (snapshot) => {
 onValue(ref(db, `${base}/rsvp`), (snapshot) => {
   currentRsvps = snapshot.val() || {};
   renderDashboard(currentGuests, currentRsvps);
-});
-onValue(ref(db, `${base}/deseos`), (snapshot) => {
-  wishes.replaceChildren();
-  Object.values(snapshot.val() || {}).reverse().forEach((wish) => {
-    const article = document.createElement("article");
-    const name = document.createElement("strong");
-    const message = document.createElement("p");
-    name.textContent = wish.nombre || "Invitado";
-    message.textContent = wish.mensaje || "";
-    article.append(name, message);
-    wishes.appendChild(article);
-  });
 });
