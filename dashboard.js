@@ -5,6 +5,9 @@ const app = initializeApp(window.firebaseConfig, "manuel-nathaly-dashboard");
 const db = getDatabase(app, window.firebaseConfig.databaseURL);
 const base = `eventos/${window.config.event.defaultEventId}`;
 const table = document.getElementById("confirmations-table-body");
+const mobileList = document.getElementById("confirmations-mobile-list");
+const confirmationFilter = document.getElementById("confirmationFilter");
+let selectedFilter = "todos";
 
 function setMetric(id, value) {
   const element = document.getElementById(id);
@@ -23,7 +26,11 @@ function renderDashboard(guests, rsvps) {
   setMetric("summary-confirmed-people", confirmed.reduce((total, guest) => total + Number(guest.pases || 0), 0));
 
   table.replaceChildren();
-  activeGuests.forEach((guest) => {
+  mobileList?.replaceChildren();
+  activeGuests.filter((guest) => {
+    if (selectedFilter === "todos") return true;
+    return (rsvps[guest.id]?.respuesta || "pendiente") === selectedFilter;
+  }).forEach((guest) => {
     const response = rsvps[guest.id];
     const row = document.createElement("tr");
     const values = [
@@ -41,8 +48,23 @@ function renderDashboard(guests, rsvps) {
       row.appendChild(cell);
     });
     table.appendChild(row);
+    if (mobileList) {
+      const card = document.createElement("article");
+      card.className = "mobile-card";
+      const confirmed = response?.respuesta === "si" ? Number(response.cantidadConfirmada || guest.pases) : 0;
+      const status = response?.respuesta === "si" ? "Confirmado" : response?.respuesta === "no" ? "No asistirá" : "Pendiente";
+      const date = response?.fechaConfirmacion ? new Date(response.fechaConfirmacion).toLocaleString("es-GT", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "--";
+      card.innerHTML = `<h3></h3><div class="mobile-row"><span>ID</span><strong>${guest.id}</strong></div><div class="mobile-row"><span>Pases</span><strong>${guest.pases}</strong></div><div class="mobile-row"><span>Respuesta</span><strong>${status}</strong></div><div class="mobile-row"><span>Confirmados</span><strong>${confirmed}</strong></div><div class="mobile-row"><span>Fecha</span><strong>${date}</strong></div>`;
+      card.querySelector("h3").textContent = guest.nombre;
+      mobileList.appendChild(card);
+    }
   });
 }
+
+confirmationFilter?.addEventListener("change", (event) => {
+  selectedFilter = event.target.value;
+  renderDashboard(currentGuests, currentRsvps);
+});
 
 let currentGuests = {};
 let currentRsvps = {};

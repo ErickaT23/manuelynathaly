@@ -25,6 +25,9 @@
     </section>
     <section class="dashboard-table-panel">
       <div class="table-panel-header"><h2>Listado de confirmaciones</h2><p>Actualización en tiempo real desde Firebase</p></div>
+      <label class="confirmation-filter" for="confirmationFilter">Filtrar asistentes
+        <select id="confirmationFilter"><option value="todos">Todos</option><option value="si">Confirmados</option><option value="pendiente">Pendientes</option><option value="no">No asistirán</option></select>
+      </label>
       <p class="dashboard-event-current">Evento activo: manuel-nathaly-2027</p>
       <div class="table-wrapper"><table class="confirmations-table"><thead><tr><th>ID</th><th>Nombre</th><th>Pases asignados</th><th>Respuesta</th><th>Fecha de confirmación</th></tr></thead><tbody id="confirmations-table-body"></tbody></table></div>
       <div id="confirmations-mobile-list" class="confirmations-mobile-list"></div>
