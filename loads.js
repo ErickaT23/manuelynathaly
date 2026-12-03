@@ -106,6 +106,10 @@ const guests = [
   { id: "103", name: "ANAMARY PELÉN", passes: 1 },
   { id: "104", name: "LUIS ERNESTO BARDALES", passes: 1 },
 ];
+window.guestList = guests;
+window.guestList.forEach((guest) => {
+  guest.name = guest.name.toLocaleLowerCase("es-GT").replace(/(^|[\s-])([^\s-])/g, (_, separator, letter) => `${separator}${letter.toLocaleUpperCase("es-GT")}`).replace(/\bY\b/g, "y");
+});
 
 // Helper: leer parámetros ?id=1
 function getQueryParam(key) {
@@ -115,15 +119,7 @@ function getQueryParam(key) {
 
 document.addEventListener("DOMContentLoaded", () => {
   if (window.RSVPDatabase) {
-    window.RSVPDatabase.getInvitados().then(async (remoteGuests) => {
-      if (remoteGuests.length > 0) return;
-      await Promise.all(guests.map((guest) => window.RSVPDatabase.saveInvitado({
-        id: guest.id,
-        nombre: guest.name,
-        pases: guest.passes,
-        activo: true
-      })));
-    }).catch((error) => console.warn("No se pudieron inicializar los invitados en Firebase", error));
+    window.RSVPDatabase.syncInvitados(guests).catch((error) => console.warn("No se pudieron sincronizar los invitados en Firebase", error));
   }
   const guestId = getQueryParam("id");
   if (guestId && window.RSVPDatabase) {
