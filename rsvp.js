@@ -244,6 +244,21 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   })();
 
+  // Reactiva el RSVP si la confirmación se elimina desde Firebase.
+  waitForFirebaseDatabase().then((database) => {
+    database.subscribeToConfirmations((confirmations) => {
+      if (!invitado) return;
+      const confirmation = confirmations.find((item) => String(item.id) === String(invitado.id));
+      if (!confirmation) {
+        clearConfirmed(invitado.id);
+        resetConfirmUI();
+        enableRsvpButtons(true);
+        setFormVisible(true);
+        hideMsg(msgModal);
+      }
+    });
+  }).catch((error) => console.warn("No se pudo escuchar el estado del RSVP:", error));
+
   /******** Abrir modal ********/
   btnOpen.addEventListener("click", async () => {
     // refrescar invitado por si loads tardó
