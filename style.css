@@ -901,7 +901,8 @@ a{
     font-size: 16px;
     color: rgba(29,29,29,.55);
   }
-.rsvp-modal input{
+.rsvp-modal input,
+.rsvp-modal select{
     width: 100%;
     padding: 12px 12px;
     border-radius: 12px;

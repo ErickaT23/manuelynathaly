@@ -147,6 +147,12 @@ function closeOnNextTap() {
   }, 50);
 }
 
+function sendWhatsAppConfirmation(invitado, respuesta, pases) {
+  const estado = respuesta === "SI" ? "Sí asistiré" : "No asistiré";
+  const message = `Hola, soy ${invitado.nombre}. ${estado} a la boda de Manuel y Nathaly. Pases: ${pases}.`;
+  window.open(`https://wa.me/50240609106?text=${encodeURIComponent(message)}`, "_blank", "noopener");
+}
+
 /**************** GUEST desde URL + DOM ****************/
 function getGuestFromURL() {
   const params = new URLSearchParams(window.location.search);
@@ -188,12 +194,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!btnOpen || !btnSi || !btnNo || !inputNombre || !inputPases) return;
 
+  function setPassOptions(pases) {
+    const total = Math.max(1, Number(pases) || 1);
+    const esFamiliaPisquiy = invitado && String(invitado.id) === "7";
+    inputPases.replaceChildren();
+    for (let cantidad = total; cantidad >= 1; cantidad -= 1) {
+      const option = document.createElement("option");
+      option.value = String(cantidad);
+      option.textContent = esFamiliaPisquiy && cantidad === 3
+        ? "2 pases + 1 niño"
+        : `${cantidad} ${cantidad === 1 ? "pase" : "pases"}`;
+      inputPases.appendChild(option);
+    }
+    inputPases.value = String(total);
+  }
+
   hideMsg(msgModal);
 
   // pintar inputs si hay invitado
   if (invitado) {
     inputNombre.value = invitado.nombre;
-    inputPases.value = invitado.pases;
+    setPassOptions(invitado.pases);
   }
 
   btnSi.type = "button";
@@ -235,7 +256,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // actualizar inputs SIEMPRE
     inputNombre.value = invitado.nombre;
-    inputPases.value = invitado.pases;
+    setPassOptions(invitado.pases);
 
     // ✅ Re-check real: si borraron en Sheet, reactivar
     try {
@@ -274,7 +295,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const res = await apiSend({
         guestId: invitado.id,
         nombre: invitado.nombre,
-        pases: String(invitado.pases),
+        pases: inputPases.value,
         respuesta,
       });
 
@@ -282,6 +303,7 @@ document.addEventListener("DOMContentLoaded", () => {
         setConfirmed(invitado.id, respuesta);
         markConfirmedUI();
         showMsg(msgModal, respuesta === "SI" ? msgSi : msgNo, "ok");
+        sendWhatsAppConfirmation(invitado, respuesta, inputPases.value);
 
         // ✅ se cierra al tocar en cualquier lugar, cuando la persona quiera
         closeOnNextTap();
