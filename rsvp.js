@@ -194,6 +194,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!btnOpen || !btnSi || !btnNo || !inputNombre || !inputPases) return;
 
+  const formFields = [...document.querySelectorAll(".rsvp-modal > label, .rsvp-modal > input, .rsvp-modal > select, .rsvp-actions")];
+  const setFormVisible = (visible) => formFields.forEach((element) => { element.style.display = visible ? "" : "none"; });
+
   function setPassOptions(pases) {
     const total = Math.max(1, Number(pases) || 1);
     const esFamiliaPisquiy = invitado && String(invitado.id) === "7";
@@ -247,6 +250,7 @@ document.addEventListener("DOMContentLoaded", () => {
     invitado = getGuestFromURL();
 
     openRsvpModal();
+    setFormVisible(true);
     hideMsg(msgModal);
 
     if (!invitado) {
@@ -290,6 +294,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const msgSi = "Gracias por confirmar tu asistencia y hacer este día aún más especial.";
     const msgNo = "Lamentamos que no puedas acompañarnos en esta ocasión y agradecemos tu respuesta.";
+    setFormVisible(false);
+    showMsg(msgModal, respuesta === "SI" ? msgSi : msgNo, "ok");
 
     try {
       const res = await apiSend({
@@ -302,19 +308,20 @@ document.addEventListener("DOMContentLoaded", () => {
       if (res && (res.ok === true || res.success === true)) {
         setConfirmed(invitado.id, respuesta);
         markConfirmedUI();
-        showMsg(msgModal, respuesta === "SI" ? msgSi : msgNo, "ok");
         sendWhatsAppConfirmation(invitado, respuesta, inputPases.value);
 
         // ✅ se cierra al tocar en cualquier lugar, cuando la persona quiera
         closeOnNextTap();
       } else {
-        console.warn("Respuesta del endpoint:", res);
-        enableRsvpButtons(true);
+      console.warn("Respuesta del endpoint:", res);
+      enableRsvpButtons(true);
+      setFormVisible(true);
         showMsg(msgModal, "No se pudo guardar tu respuesta. Intenta de nuevo.", "error");
       }
     } catch (e) {
       console.error("❌ apiSend:", e);
       enableRsvpButtons(true);
+      setFormVisible(true);
       showMsg(msgModal, "Error de conexión al enviar tu respuesta.", "error");
     }
   }
