@@ -1,4 +1,4 @@
-import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/11.3.1/firebase-database.js";
+import { getDatabase, ref, get, onValue } from "https://www.gstatic.com/firebasejs/11.3.1/firebase-database.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.3.1/firebase-app.js";
 
 const app = initializeApp(window.firebaseConfig, "manuel-nathaly-dashboard");
@@ -68,6 +68,11 @@ confirmationFilter?.addEventListener("change", (event) => {
 
 let currentGuests = {};
 let currentRsvps = {};
+async function refreshGuests() {
+  const snapshot = await get(ref(db, `${base}/invitados`));
+  currentGuests = snapshot.val() || {};
+  renderDashboard(currentGuests, currentRsvps);
+}
 onValue(ref(db, `${base}/invitados`), (snapshot) => {
   currentGuests = snapshot.val() || {};
   renderDashboard(currentGuests, currentRsvps);
@@ -76,3 +81,4 @@ onValue(ref(db, `${base}/rsvp`), (snapshot) => {
   currentRsvps = snapshot.val() || {};
   renderDashboard(currentGuests, currentRsvps);
 });
+window.addEventListener("focus", () => refreshGuests().catch(console.error));
