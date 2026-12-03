@@ -47,12 +47,11 @@ form.addEventListener("submit", async (event) => {
   const id = idInput.value.trim();
   if (!id || !nameInput.value.trim()) return;
   try {
-    const previous = (await get(ref(db, `${base}/${id}`))).val() || {};
     await set(ref(db, `${base}/${id}`), {
       id,
       nombre: formatName(nameInput.value),
       pases: Math.max(1, Number(passesInput.value) || 1),
-      activo: previous.activo !== false
+      activo: true
     });
     status.textContent = "Invitación guardada correctamente.";
     form.reset();
