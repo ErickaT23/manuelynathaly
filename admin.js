@@ -2,7 +2,9 @@ import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/1
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.3.1/firebase-app.js";
 
 const params = new URLSearchParams(location.search);
-if (params.get("key") !== window.config.admin.adminKey) {
+const providedKey = (params.get("key") || "").trim();
+const configuredKey = String(window.config?.admin?.adminKey || "").trim();
+if (!configuredKey || providedKey !== configuredKey) {
   document.body.innerHTML = "<main><h1>Acceso restringido</h1><p>Usa ?key=...</p></main>";
   throw new Error("admin");
 }
