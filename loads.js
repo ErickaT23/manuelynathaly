@@ -118,7 +118,7 @@ function getQueryParam(key) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  if (window.RSVPDatabase) {
+  if (window.RSVPDatabase && !document.getElementById("guestForm")) {
     window.RSVPDatabase.syncInvitados(guests).catch((error) => console.warn("No se pudieron sincronizar los invitados en Firebase", error));
   }
   const guestId = getQueryParam("id");
