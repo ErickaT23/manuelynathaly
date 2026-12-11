@@ -164,7 +164,7 @@ function getGuestFromURL() {
     return {
       id: String(window.currentGuest.id),
       nombre: window.currentGuest.name || "Invitado",
-      pases: Number(window.currentGuest.passes || 1),
+       pases: Math.max(0, Number(window.currentGuest.passes) || 0),
     };
   }
 
@@ -187,12 +187,26 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnClose = $("#btnRsvpClose");
   const btnSi = $("#btnRsvpSi");
   const btnNo = $("#btnRsvpNo");
+  const rsvpSection = $("#rsvpSection");
 
   const inputNombre = $("#rsvpNombre");
   const inputPases = $("#rsvpPases");
   const msgModal = $("#rsvpMsgModal");
 
+  const hideRemoteRsvp = () => {
+    if (rsvpSection && window.currentGuest && Number(window.currentGuest.passes) === 0) {
+      rsvpSection.hidden = true;
+    }
+  };
+  hideRemoteRsvp();
+  window.addEventListener("guest:updated", hideRemoteRsvp);
+
   if (!btnOpen || !btnSi || !btnNo || !inputNombre || !inputPases) return;
+
+  if (invitado && Number(invitado.pases) === 0) {
+    if (rsvpSection) rsvpSection.hidden = true;
+    return;
+  }
 
   const formFields = [...document.querySelectorAll(".rsvp-modal > label, .rsvp-modal > input, .rsvp-modal > select, .rsvp-actions")];
   const setFormVisible = (visible) => formFields.forEach((element) => { element.style.display = visible ? "" : "none"; });

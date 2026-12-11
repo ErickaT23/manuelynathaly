@@ -105,6 +105,16 @@ const guests = [
   { id: "102", name: "ERIKA MARROQUÍN", passes: 1 },
   { id: "103", name: "ANAMARY PELÉN", passes: 1 },
   { id: "104", name: "LUIS ERNESTO BARDALES", passes: 1 },
+  { id: "105", name: "MARÍA RENÉ MELGAR", passes: 1 },
+  { id: "106", name: "MARÍA ISABEL", passes: 1 },
+  { id: "107", name: "JULIO DÍAZ", passes: 0 },
+  { id: "108", name: "LUIS DÍAZ", passes: 0 },
+  { id: "109", name: "FAMILIA DÍAZ QUIJADA", passes: 0 },
+  { id: "110", name: "KAREM DÍAZ", passes: 0 },
+  { id: "111", name: "ESPOSOS BUEZOS RIVERA", passes: 0 },
+  { id: "112", name: "LEO BUEZO", passes: 0 },
+  { id: "113", name: "LÁZARO CERRITOS & FAMILIA", passes: 0 },
+  { id: "114", name: "SAIDA RAMÍREZ", passes: 0 },
 ];
 window.guestList = guests;
 window.guestList.forEach((guest) => {
@@ -148,7 +158,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (guestNameEl) guestNameEl.textContent = guest.name;
     if (passesEl) {
-      const p = Number(guest.passes || 1);
+      const p = Math.max(0, Number(guest.passes) || 0);
       passesEl.textContent = `${p} ${p === 1 ? "pase" : "pases"}`;
     }
   } else {

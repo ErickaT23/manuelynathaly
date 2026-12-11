@@ -103,6 +103,8 @@ function paintGuestCard() {
   const nameEl = $$("#guestCardName");
   const seatsEl = $$("#guestCardSeats");
   const seatsTxtEl = $$("#guestCardSeatsTxt");
+  const reservationText = document.querySelector(".guest-sub");
+  const reservationSeats = document.querySelector(".guest-seats");
 
   // Si no existen (por si aún no pegaste el HTML), no rompe
   if (!nameEl || !seatsEl) return;
@@ -111,9 +113,11 @@ function paintGuestCard() {
 
   if (g && g.name) {
     nameEl.textContent = g.name;
-    const p = Number(g.passes || 1);
+    const p = Math.max(0, Number(g.passes) || 0);
     seatsEl.textContent = String(p);
     if (seatsTxtEl) seatsTxtEl.textContent = p === 1 ? "lugar" : "lugares";
+    if (reservationText) reservationText.hidden = p === 0;
+    if (reservationSeats) reservationSeats.hidden = p === 0;
   } else {
     // Si entraste sin ?id=
     nameEl.textContent = "Nombre del invitado";

@@ -50,7 +50,7 @@ form.addEventListener("submit", async (event) => {
     await set(ref(db, `${base}/${id}`), {
       id,
       nombre: formatName(nameInput.value),
-      pases: Math.max(1, Number(passesInput.value) || 1),
+      pases: Math.max(0, Number(passesInput.value) || 0),
       activo: true
     });
     status.textContent = "Invitación guardada correctamente.";
