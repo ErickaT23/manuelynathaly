@@ -818,9 +818,13 @@ a{
     font-family: var(--text);
     font-size: 14px;
     line-height: 1.35;
-  }
-  
-  .rsvp-msg.ok{
+}
+
+#rsvpSection[hidden]{
+  display:none !important;
+}
+
+.rsvp-msg.ok{
     color: var(--olive-dark);
   }
   
