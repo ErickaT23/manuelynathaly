@@ -199,7 +199,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
   hideRemoteRsvp();
-  window.addEventListener("guest:updated", hideRemoteRsvp);
+  window.addEventListener("guest:updated", () => {
+    invitado = getGuestFromURL();
+    hideRemoteRsvp();
+    if (invitado) {
+      inputNombre.value = invitado.nombre;
+      setPassOptions(invitado.pases);
+    }
+  });
 
   if (!btnOpen || !btnSi || !btnNo || !inputNombre || !inputPases) return;
 
