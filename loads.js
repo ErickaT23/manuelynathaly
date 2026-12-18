@@ -128,12 +128,16 @@ function getQueryParam(key) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  if (window.RSVPDatabase && !document.getElementById("guestForm")) {
-    window.RSVPDatabase.syncInvitados(guests).catch((error) => console.warn("No se pudieron sincronizar los invitados en Firebase", error));
-  }
   const guestId = getQueryParam("id");
-  if (guestId && window.RSVPDatabase) {
-    window.RSVPDatabase.getInvitadoById(guestId).then((guest) => {
+  const loadFromFirebase = () => {
+    if (!window.RSVPDatabase) {
+      setTimeout(loadFromFirebase, 50);
+      return;
+    }
+    if (!document.getElementById("guestForm")) {
+      window.RSVPDatabase.syncInvitados(guests).catch((error) => console.warn("No se pudieron sincronizar los invitados en Firebase", error));
+    }
+    if (guestId) window.RSVPDatabase.getInvitadoById(guestId).then((guest) => {
       if (guest && guest.activo !== false) {
         window.currentGuest = { ...guest, name: guest.nombre, passes: guest.pases };
         const nameEl = document.getElementById("guestCardName");
@@ -146,7 +150,8 @@ document.addEventListener("DOMContentLoaded", () => {
         window.dispatchEvent(new CustomEvent("guest:updated"));
       }
     }).catch((error) => console.warn("No se pudo cargar el invitado desde Firebase", error));
-  }
+  };
+  loadFromFirebase();
 
   // Si no hay id, no marcamos error: solo no hay invitado
   if (!guestId) {
