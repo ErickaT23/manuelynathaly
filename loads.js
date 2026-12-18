@@ -115,6 +115,12 @@ const guests = [
   { id: "112", name: "LEO BUEZO", passes: 0 },
   { id: "113", name: "LÁZARO CERRITOS & FAMILIA", passes: 0 },
   { id: "114", name: "SAIDA RAMÍREZ", passes: 0 },
+  { id: "115", name: "HERBERTH PÉREZ Y SRA", passes: 2 },
+  { id: "116", name: "ESPOSOS DÍAZ MEDRANO", passes: 2 },
+  { id: "117", name: "SEBASTIÁN MORATAYA", passes: 1 },
+  { id: "118", name: "ELDER GUERRA Y SRA", passes: 2 },
+  { id: "119", name: "RICARDO SANDOVAL", passes: 1 },
+  { id: "120", name: "ZAIRA HERRERA", passes: 1 },
 ];
 window.guestList = guests;
 window.guestList.forEach((guest) => {
