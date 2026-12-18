@@ -8,7 +8,7 @@ const formatName = (value) => clean(value).toLocaleLowerCase("es-GT").replace(/(
 const RSVPDatabase = {
   eventId,
   async getInvitados() { const s = await get(ref(db, path("invitados"))); return Object.values(s.val() || {}); },
-  async syncInvitados(list) { const current = await this.getInvitados(); const ids = new Set(list.map((g) => String(g.id))); await Promise.all(list.map((g) => this.saveInvitado({ id: g.id, nombre: g.name, pases: g.passes, activo: true }))); await Promise.all(current.filter((g) => !ids.has(String(g.id))).map((g) => this.saveInvitado({ ...g, activo: false }))); },
+  async syncInvitados(list) { const current = await this.getInvitados(); const byId = new Map(current.map((g) => [String(g.id), g])); await Promise.all(list.map((g) => this.saveInvitado({ id: g.id, nombre: g.name, pases: g.passes, activo: byId.get(String(g.id))?.activo !== false }))); },
   async getInvitadoById(id) { const s = await get(ref(db, `${path("invitados")}/${clean(id)}`)); return s.exists() ? s.val() : null; },
   async saveInvitado(g) { const id = clean(g.id) || `guest-${Date.now()}`; const v = { id, nombre: formatName(g.nombre), pases: Math.max(0, Number(g.pases) || 0), activo: g.activo !== false }; await set(ref(db, `${path("invitados")}/${id}`), v); return v; },
   async deleteInvitado(id) { const g = await this.getInvitadoById(id); if (g) await this.saveInvitado({ ...g, activo: false }); },
