@@ -136,6 +136,13 @@ document.addEventListener("DOMContentLoaded", () => {
     window.RSVPDatabase.getInvitadoById(guestId).then((guest) => {
       if (guest && guest.activo !== false) {
         window.currentGuest = { ...guest, name: guest.nombre, passes: guest.pases };
+        const nameEl = document.getElementById("guestCardName");
+        const seatsEl = document.getElementById("guestCardSeats");
+        const seatsTxtEl = document.getElementById("guestCardSeatsTxt");
+        const passes = Math.max(0, Number(guest.pases) || 0);
+        if (nameEl) nameEl.textContent = guest.nombre;
+        if (seatsEl) seatsEl.textContent = String(passes);
+        if (seatsTxtEl) seatsTxtEl.textContent = passes === 1 ? "lugar" : "lugares";
         window.dispatchEvent(new CustomEvent("guest:updated"));
       }
     }).catch((error) => console.warn("No se pudo cargar el invitado desde Firebase", error));
