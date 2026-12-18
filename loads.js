@@ -140,9 +140,6 @@ document.addEventListener("DOMContentLoaded", () => {
       setTimeout(loadFromFirebase, 50);
       return;
     }
-    if (!document.getElementById("guestForm")) {
-      window.RSVPDatabase.syncInvitados(guests).catch((error) => console.warn("No se pudieron sincronizar los invitados en Firebase", error));
-    }
     if (guestId) window.RSVPDatabase.getInvitadoById(guestId).then((guest) => {
       if (guest && guest.activo !== false) {
         window.currentGuest = { ...guest, name: guest.nombre, passes: guest.pases };
